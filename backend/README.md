@@ -15,7 +15,7 @@ A robust Node.js REST API built with Express.js and PostgreSQL for managing scho
 npm install
 
 # Set up environment variables
-cp .env.example .env
+cp env.example .env
 # Edit .env with your configuration
 
 # Set up database

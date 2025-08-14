@@ -3,10 +3,17 @@ const { ApiError } = require("../utils");
 const { env } = require("../config");
 
 const authenticateToken = (req, res, next) => {
+  console.log('🔍 DEBUG: Middleware authenticateToken executado');
+  console.log('🔍 DEBUG: Cookies recebidos:', req.cookies);
+  
   const accessToken = req.cookies.accessToken;
   const refreshToken = req.cookies.refreshToken;
 
+  console.log('🔍 DEBUG: accessToken:', accessToken ? 'Presente' : 'Ausente');
+  console.log('🔍 DEBUG: refreshToken:', refreshToken ? 'Presente' : 'Ausente');
+
   if (!accessToken || !refreshToken) {
+    console.log('❌ DEBUG: Tokens ausentes, bloqueando');
     throw new ApiError(401, "Unauthorized. Please provide valid tokens.");
   }
 

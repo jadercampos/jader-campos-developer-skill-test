@@ -7,7 +7,10 @@ import {
   StudentData,
   StudentFilter,
   StudentProps,
-  StudentPropsWithId
+  StudentPropsWithId,
+  StudentStats,
+  AdvancedSearchRequest,
+  AdvancedSearchResponse
 } from '../types';
 import { getQueryString } from '@/utils/helpers/get-query-string';
 
@@ -18,6 +21,9 @@ export const studentApi = api.injectEndpoints({
         const queryString = getQueryString(payload);
         return `/students${queryString}`;
       },
+      transformResponse: (response: { success: boolean; data: { students: any[] }; message: string }) => {
+        return response.data;
+      },
       providesTags: (result) =>
         result?.students?.map(({ id }) => {
           return { type: Tag.STUDENTS, id };
@@ -25,6 +31,9 @@ export const studentApi = api.injectEndpoints({
     }),
     getStudentDetail: builder.query<GetStudentDetailProps, string | undefined>({
       query: (id) => (id ? `/students/${id}` : `/account/me`),
+      transformResponse: (response: { success: boolean; data: any; message: string }) => {
+        return response.data;
+      },
       providesTags: (result) => (result ? [{ type: Tag.STUDENTS, id: result.id }] : [])
     }),
     reviewStudentStatus: builder.mutation<{ message: string }, ReviewStudentStatusRequest>({
@@ -51,6 +60,27 @@ export const studentApi = api.injectEndpoints({
       }),
       invalidatesTags: (_result, _error, { id }) => [{ type: Tag.STUDENTS, id }]
     }),
+    deleteStudent: builder.mutation<{ message: string }, { id: number }>({
+      query: ({ id }) => ({
+        url: `/students/${id}`,
+        method: 'DELETE'
+      }),
+      invalidatesTags: [Tag.STUDENTS]
+    }),
+    getStudentStats: builder.query<StudentStats, void>({
+      query: () => `/students/stats/overview`,
+      transformResponse: (response: { success: boolean; data: any; message: string }) => {
+        return response.data;
+      },
+      providesTags: [Tag.STUDENTS]
+    }),
+    searchStudentsAdvanced: builder.mutation<AdvancedSearchResponse, AdvancedSearchRequest>({
+      query: (payload) => ({
+        url: `/students/search/advanced`,
+        method: 'POST',
+        body: payload
+      })
+    }),
     getTeachers: builder.query<GetTeachers, void>({
       query: () => `/teachers`
     })
@@ -63,5 +93,8 @@ export const {
   useReviewStudentStatusMutation,
   useAddStudentMutation,
   useUpdateStudentMutation,
+  useDeleteStudentMutation,
+  useGetStudentStatsQuery,
+  useSearchStudentsAdvancedMutation,
   useGetTeachersQuery
 } = studentApi;

@@ -1,0 +1,633 @@
+{
+  "info": {
+    "name": "School Management API",
+    "description": "Complete school management system API with JWT + CSRF authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5007/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrf_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin@example.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    ",
+                  "    // Capturar tokens dos cookies",
+                  "    const accessToken = pm.cookies.get('accessToken');",
+                  "    const csrfToken = pm.cookies.get('csrfToken');",
+                  "    ",
+                  "    if (accessToken) {",
+                  "        pm.environment.set('access_token', accessToken);",
+                  "        console.log('✅ Access Token capturado:', accessToken.substring(0, 20) + '...');",
+                  "    }",
+                  "    ",
+                  "    if (csrfToken) {",
+                  "        pm.environment.set('csrf_token', csrfToken);",
+                  "        console.log('✅ CSRF Token capturado:', csrfToken.substring(0, 20) + '...');",
+                  "    }",
+                  "    ",
+                  "    // Salvar dados do usuário",
+                  "    pm.environment.set('user_id', response.id);",
+                  "    pm.environment.set('user_role', response.role);",
+                  "    ",
+                  "    console.log('✅ Login realizado com sucesso!');",
+                  "    console.log('👤 Usuário:', response.name);",
+                  "    console.log('🔑 Role:', response.role);",
+                  "} else {",
+                  "    console.log('❌ Login falhou:', pm.response.status);",
+                  "    console.log('Resposta:', pm.response.text());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👥 Staffs (Employees)",
+      "item": [
+        {
+          "name": "List All Staffs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/staffs?userId=&roleId=&name=",
+              "host": ["{{base_url}}"],
+              "path": ["staffs"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Filter by user ID"
+                },
+                {
+                  "key": "roleId",
+                  "value": "",
+                  "description": "Filter by role ID"
+                },
+                {
+                  "key": "name",
+                  "value": "",
+                  "description": "Filter by name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Staff by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/staffs/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["staffs", "{{user_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Employee Name\",\n  \"email\": \"employee@example.com\",\n  \"role_id\": \"role_id_here\",\n  \"department_id\": \"department_id_here\",\n  \"phone\": \"+1234567890\",\n  \"address\": \"Employee Address\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staffs",
+              "host": ["{{base_url}}"],
+              "path": ["staffs"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Staff",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated_email@example.com\",\n  \"role_id\": \"new_role_id\",\n  \"department_id\": \"new_department_id\",\n  \"phone\": \"+1234567890\",\n  \"address\": \"New Address\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staffs/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["staffs", "{{user_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change Staff Status (Enable/Disable)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": true,\n  \"reviewerId\": \"{{user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staffs/{{user_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["staffs", "{{user_id}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "⚠️ Delete Staff (IRREVERSIBLE)",
+          "description": "WARNING: This operation is irreversible and will permanently delete the staff and all related data!",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/staffs/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["staffs", "{{user_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎓 Students",
+      "item": [
+        {
+          "name": "List All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students?name=&className=&section=&roll=",
+              "host": ["{{base_url}}"],
+              "path": ["students"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "",
+                  "description": "Filter by name"
+                },
+                {
+                  "key": "className",
+                  "value": "",
+                  "description": "Filter by class name"
+                },
+                {
+                  "key": "section",
+                  "value": "",
+                  "description": "Filter by section"
+                },
+                {
+                  "key": "roll",
+                  "value": "",
+                  "description": "Filter by roll number"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["students", "{{user_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Student Name\",\n  \"email\": \"student@example.com\",\n  \"class\": \"Class A\",\n  \"section\": \"Section A\",\n  \"roll\": 12345,\n  \"phone\": \"+1234567890\",\n  \"currentAddress\": \"Current student address\",\n  \"permanentAddress\": \"Permanent student address\",\n  \"gender\": \"M\",\n  \"dob\": \"2000-01-01\",\n  \"fatherName\": \"Father Name\",\n  \"fatherPhone\": \"+1234567890\",\n  \"motherName\": \"Mother Name\",\n  \"motherPhone\": \"+1234567890\",\n  \"guardianName\": \"Guardian Name\",\n  \"guardianPhone\": \"+1234567890\",\n  \"relationOfGuardian\": \"Father\",\n  \"admissionDate\": \"2024-01-01\",\n  \"systemAccess\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students",
+              "host": ["{{base_url}}"],
+              "path": ["students"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated_email@example.com\",\n  \"class\": \"New Class\",\n  \"section\": \"New Section\",\n  \"roll\": 54321,\n  \"phone\": \"+1234567890\",\n  \"currentAddress\": \"New current address\",\n  \"permanentAddress\": \"New permanent address\",\n  \"gender\": \"F\",\n  \"dob\": \"2001-01-01\",\n  \"fatherName\": \"New Father Name\",\n  \"fatherPhone\": \"+1234567890\",\n  \"motherName\": \"New Mother Name\",\n  \"motherPhone\": \"+1234567890\",\n  \"guardianName\": \"New Guardian Name\",\n  \"guardianPhone\": \"+1234567890\",\n  \"relationOfGuardian\": \"Mother\",\n  \"admissionDate\": \"2024-02-01\",\n  \"systemAccess\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["students", "{{user_id}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change Student Status (Enable/Disable)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": true,\n  \"reviewerId\": \"{{user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/{{user_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["students", "{{user_id}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "⚠️ Delete Student (IRREVERSIBLE)",
+          "description": "WARNING: This operation is irreversible and will permanently delete the student and all related data!",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["students", "{{user_id}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Student Statistics",
+      "item": [
+        {
+          "name": "Get Student Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/stats/overview",
+              "host": ["{{base_url}}"],
+              "path": ["students", "stats", "overview"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔍 Advanced Search",
+      "item": [
+        {
+          "name": "Advanced Student Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"John\",\n  \"filters\": {\n    \"class\": \"Class A\",\n    \"section\": \"Section A\",\n    \"gender\": \"M\",\n    \"isActive\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/search/advanced",
+              "host": ["{{base_url}}"],
+              "path": ["students", "search", "advanced"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏫 Classes",
+      "item": [
+        {
+          "name": "List Classes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/classes",
+              "host": ["{{base_url}}"],
+              "path": ["classes"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Class",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Class A\",\n  \"section_id\": \"section_id_here\",\n  \"academic_year\": \"2024-2025\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/classes",
+              "host": ["{{base_url}}"],
+              "path": ["classes"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📚 Departments",
+      "item": [
+        {
+          "name": "List Departments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/departments",
+              "host": ["{{base_url}}"],
+              "path": ["departments"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📢 Notices",
+      "item": [
+        {
+          "name": "List Notices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notices",
+              "host": ["{{base_url}}"],
+              "path": ["notices"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Script executado antes de cada request",
+          "console.log('🚀 Iniciando request para:', pm.request.url);",
+          "console.log('🔑 Access Token:', pm.environment.get('access_token') ? 'Presente' : 'Ausente');",
+          "console.log('🛡️ CSRF Token:', pm.environment.get('csrf_token') ? 'Presente' : 'Ausente');"
+        ]
+      }
+    }
+  ]
+}

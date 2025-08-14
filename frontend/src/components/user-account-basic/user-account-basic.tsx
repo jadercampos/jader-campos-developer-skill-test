@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Box, ListItemIcon, ListItemText, MenuItem, Paper, Typography } from '@mui/material';
-import { Block, CheckCircle, Edit, Email, Key, LockReset, Visibility } from '@mui/icons-material';
+import { Block, CheckCircle, Edit, Email, Key, LockReset, Visibility, Delete } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
@@ -56,8 +56,14 @@ export const UserAccountBasic = ({ data }: { data: UserAccountBasicDataProps }) 
     []
   );
   const onMenuItemClick = (menuAction: string, userId: number) => {
+    console.log('🔍 DEBUG: Menu action clicked:', menuAction, 'for user ID:', userId);
+    
     const modalTitle = menuItemTexts[menuAction] || '';
     const modalBodyText = `Are you sure you want to ${modalTitle}?`;
+    
+    console.log('🔍 DEBUG: Modal title:', modalTitle);
+    console.log('🔍 DEBUG: Modal body text:', modalBodyText);
+    
     setState((prevState) => ({
       ...prevState,
       modalTitle,
@@ -74,10 +80,16 @@ export const UserAccountBasic = ({ data }: { data: UserAccountBasicDataProps }) 
     try {
       setState((prevState) => ({ ...prevState, isSaving: !prevState.isSaving }));
       const { userId, menuAction } = state;
+      
+      console.log('🔍 DEBUG: onSave called with:', { userId, menuAction });
+      
       const result = await handleAction(menuAction, userId);
+      console.log('🔍 DEBUG: handleAction result:', result);
+      
       toast.info(result?.message);
       toggleModal();
     } catch (error) {
+      console.error('❌ DEBUG: Error in onSave:', error);
       toast.error(getErrorMsg(error as FetchBaseQueryError | SerializedError).message);
     } finally {
       setState((prevState) => ({ ...prevState, isSaving: !prevState.isSaving }));
@@ -111,6 +123,17 @@ export const UserAccountBasic = ({ data }: { data: UserAccountBasicDataProps }) 
       text: 'Reset Password'
     }
   ];
+
+  // Adicionar ação de delete apenas para estudantes
+  const deleteAction = userType === 'student' ? [
+    {
+      action: 'DELETE_STUDENT',
+      icon: <Delete />,
+      text: 'Delete Student'
+    }
+  ] : [];
+
+  const allMenuActions = [...menuActions, ...deleteAction];
   const table = useMaterialReactTable({
     data: isError ? [] : users || [],
     columns,
@@ -151,7 +174,7 @@ export const UserAccountBasic = ({ data }: { data: UserAccountBasicDataProps }) 
       ];
       return [
         ...staticAction,
-        menuActions.map(({ action, icon, text }) => (
+        allMenuActions.map(({ action, icon, text }) => (
           <MenuItem
             onClick={() => {
               closeMenu();

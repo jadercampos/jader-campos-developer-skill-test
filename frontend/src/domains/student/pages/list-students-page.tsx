@@ -30,6 +30,11 @@ export const ListStudents: React.FC = () => {
   const [filter, setFilter] = React.useState<StudentFilter>({});
   const { data, isLoading, isError, error } = useGetStudentsQuery(filter);
 
+  // Debug: Log dos dados
+  console.log('🔍 Debug - API Response:', data);
+  console.log('🔍 Debug - Students:', data?.students);
+  console.log('🔍 Debug - Users prop:', data?.students || []);
+
   const searchStudent = (payload: StudentFilter) => {
     setFilter(payload);
   };

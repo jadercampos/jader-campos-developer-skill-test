@@ -93,3 +93,53 @@ export type ReviewStudentStatusRequest = {
 export type GetTeachers = {
   teachers: NameIdType[];
 };
+
+// Novos tipos para funcionalidades avançadas
+export type StudentStats = {
+  total: number;
+  active: number;
+  inactive: number;
+  byClass: Array<{
+    className: string;
+    count: number;
+  }>;
+  bySection: Array<{
+    sectionName: string;
+    count: number;
+  }>;
+  recent: Array<{
+    id: number;
+    name: string;
+    email: string;
+    createdAt: string;
+    className: string;
+    sectionName: string;
+  }>;
+};
+
+export type AdvancedSearchFilters = {
+  class?: string;
+  section?: string;
+  gender?: string;
+  isActive?: boolean;
+};
+
+export type AdvancedSearchRequest = {
+  query?: string;
+  filters?: AdvancedSearchFilters;
+};
+
+export type AdvancedSearchResponse = {
+  students: Array<{
+    id: number;
+    name: string;
+    email: string;
+    isActive: boolean;
+    createdAt: string;
+    className: string;
+    sectionName: string;
+    roll: number;
+    phone: string;
+    gender: string;
+  }>;
+};
